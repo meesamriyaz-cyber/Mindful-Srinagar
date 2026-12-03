@@ -3,7 +3,7 @@ import mongoose from "mongoose";
 const mediaAssetSchema = new mongoose.Schema({
   assetId: { type: String, required: true, unique: true, trim: true },
   publicId: { type: String, required: true, unique: true, trim: true },
-  resourceType: { type: String, enum: ["image", "video"], required: true },
+  resourceType: { type: String, enum: ["image", "video", "audio"], required: true },
   secureUrl: { type: String, required: true },
   format: { type: String, required: true, lowercase: true },
   width: { type: Number, min: 1 },
