@@ -28,8 +28,10 @@ export function mediaUploadLimits(env = process.env) {
   return {
     imageMaxBytes: readLimit("MEDIA_IMAGE_MAX_BYTES", 10 * 1024 * 1024, 1024, 50 * 1024 * 1024),
     videoMaxBytes: readLimit("MEDIA_VIDEO_MAX_BYTES", 250 * 1024 * 1024, 1024, 1024 * 1024 * 1024),
+    audioMaxBytes: readLimit("MEDIA_AUDIO_MAX_BYTES", 100 * 1024 * 1024, 1024, 500 * 1024 * 1024),
     imageBatchLimit: readLimit("MEDIA_IMAGE_BATCH_LIMIT", 20, 1, 50),
-    videoBatchLimit: readLimit("MEDIA_VIDEO_BATCH_LIMIT", 3, 1, 10)
+    videoBatchLimit: readLimit("MEDIA_VIDEO_BATCH_LIMIT", 3, 1, 10),
+    audioBatchLimit: readLimit("MEDIA_AUDIO_BATCH_LIMIT", 5, 1, 20)
   };
 }
 
