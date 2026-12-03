@@ -3,6 +3,7 @@ import { mediaUploadLimits } from "./env.js";
 
 const IMAGE_FORMATS = ["jpg", "jpeg", "png", "webp"];
 const VIDEO_FORMATS = ["mp4", "webm"];
+const AUDIO_FORMATS = ["mp3", "wav", "m4a", "aac", "ogg"];
 const MEDIA_FOLDER = "mindful/media";
 
 export function getCloudinaryConfig(env = process.env) {
@@ -29,26 +30,28 @@ export function signCloudinaryParams(params, apiSecret) {
 }
 
 export function createUploadSignature(resourceType, { env = process.env, now = () => Math.floor(Date.now() / 1000) } = {}) {
-  if (!["image", "video"].includes(resourceType)) {
-    const error = new Error("Select a supported image or video resource type");
+  if (!["image", "video", "audio"].includes(resourceType)) {
+    const error = new Error("Select a supported image, video or audio resource type");
     error.statusCode = 400;
     throw error;
   }
   const config = getCloudinaryConfig(env);
   const limits = mediaUploadLimits(env);
-  const formats = resourceType === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
+  const formats = resourceType === "image" ? IMAGE_FORMATS : resourceType === "audio" ? AUDIO_FORMATS : VIDEO_FORMATS;
+  const cloudinaryResourceType = resourceType === "image" ? "image" : "video";
   const params = { timestamp: now(), folder: MEDIA_FOLDER, allowed_formats: formats.join(",") };
   return {
     cloudName: config.cloudName,
     apiKey: config.apiKey,
     resourceType,
+    cloudinaryResourceType,
     folder: MEDIA_FOLDER,
     timestamp: params.timestamp,
     signedParams: params,
     signature: signCloudinaryParams(params, config.apiSecret),
     allowedFormats: formats,
-    maxBytes: resourceType === "image" ? limits.imageMaxBytes : limits.videoMaxBytes,
-    maxBatchCount: resourceType === "image" ? limits.imageBatchLimit : limits.videoBatchLimit
+    maxBytes: resourceType === "image" ? limits.imageMaxBytes : resourceType === "audio" ? limits.audioMaxBytes : limits.videoMaxBytes,
+    maxBatchCount: resourceType === "image" ? limits.imageBatchLimit : resourceType === "audio" ? limits.audioBatchLimit : limits.videoBatchLimit
   };
 }
 
@@ -95,4 +98,4 @@ export async function destroyCloudinaryAsset(publicId, resourceType, options = {
   return result;
 }
 
-export const mediaStoragePolicy = Object.freeze({ folder: MEDIA_FOLDER, imageFormats: IMAGE_FORMATS, videoFormats: VIDEO_FORMATS });
+export const mediaStoragePolicy = Object.freeze({ folder: MEDIA_FOLDER, imageFormats: IMAGE_FORMATS, videoFormats: VIDEO_FORMATS, audioFormats: AUDIO_FORMATS });
