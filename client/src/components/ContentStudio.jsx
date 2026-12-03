@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useMemo, useState } from "react";
-import { Archive, AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Edit3, Eye, FilePlus2, Images, LoaderCircle, Newspaper, Plus, RefreshCw, Save, Send, X, Megaphone } from "lucide-react";
+import { Archive, AlertCircle, CheckCircle2, ChevronLeft, ChevronRight, Edit3, Eye, FilePlus2, Images, LoaderCircle, Music2, Newspaper, Plus, RefreshCw, Save, Send, X, Megaphone } from "lucide-react";
 import { API_BASE_URL } from "../lib/api.js";
 import { Button } from "./ui/button.jsx";
 import { Badge } from "./ui/badge.jsx";
