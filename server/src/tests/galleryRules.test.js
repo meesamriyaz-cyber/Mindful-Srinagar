@@ -50,3 +50,64 @@ test("public gallery serialization includes approved populated image URLs and us
   assert.equal(result.mediaItems[0].secureUrl, image.secureUrl);
   assert.equal(result.mediaItems[0].altText, image.altText);
 });
+
+test("public gallery serialization preserves mixed image, video and audio media while excluding non-public assets", () => {
+  const image = {
+    _id: "asset-image-1",
+    title: "Community photo",
+    caption: "A centre activity",
+    altText: "A community activity",
+    secureUrl: "https://res.cloudinary.com/mindful-demo/image/upload/activity.jpg",
+    resourceType: "image",
+    format: "jpg",
+    status: "ready",
+    identifiablePeople: false,
+    consentStatus: "not-required"
+  };
+  const video = {
+    _id: "asset-video-1",
+    title: "Workshop video",
+    caption: "Workshop highlights",
+    altText: "Workshop participants",
+    secureUrl: "https://res.cloudinary.com/mindful-demo/video/upload/workshop.mp4",
+    resourceType: "video",
+    format: "mp4",
+    status: "ready",
+    identifiablePeople: false,
+    consentStatus: "not-required"
+  };
+  const audio = {
+    _id: "asset-audio-1",
+    title: "Audio interview",
+    caption: "A recorded interview",
+    altText: "Audio interview recording",
+    secureUrl: "https://res.cloudinary.com/mindful-demo/video/upload/interview.mp3",
+    resourceType: "audio",
+    format: "mp3",
+    status: "ready",
+    identifiablePeople: false,
+    consentStatus: "not-required"
+  };
+  const archived = { ...video, _id: "asset-archived", status: "archived" };
+  const withdrawn = { ...audio, _id: "asset-withdrawn", consentStatus: "withdrawn" };
+
+  const result = publicGallery({
+    _id: "gallery-mixed",
+    title: "Mixed media gallery",
+    slug: "mixed-media-gallery",
+    category: "centre-activities",
+    mediaItems: [image, video, audio, archived, withdrawn],
+    coverMedia: image
+  });
+
+  assert.deepEqual(result.mediaItems.map((item) => item.resourceType), ["image", "video", "audio"]);
+  assert.deepEqual(result.mediaItems.map((item) => item.secureUrl), [
+    image.secureUrl,
+    video.secureUrl,
+    audio.secureUrl
+  ]);
+  assert.equal(result.mediaItems.some((item) => item._id === archived._id), false);
+  assert.equal(result.mediaItems.some((item) => item._id === withdrawn._id), false);
+  assert.equal(result.coverMedia.resourceType, "image");
+});
+
