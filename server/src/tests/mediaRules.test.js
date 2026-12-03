@@ -145,3 +145,24 @@ test("publication slugs and public visibility respect consent and workflow state
   assert.equal(canExposePublication({ status: "published", identifiablePeople: true, consentStatus: "verified", consentScope: "internal-only" }), false);
   assert.equal(canExposePublication({ status: "published", identifiablePeople: false, consentStatus: "withdrawn" }), false);
 });
+
+test("publication visibility is independent of attached media type and still requires publication consent", () => {
+  for (const resourceType of ["image", "video", "audio"]) {
+    const published = {
+      status: "published",
+      identifiablePeople: false,
+      consentStatus: "not-required",
+      mediaItems: [{ resourceType, status: "ready", consentStatus: "not-required" }]
+    };
+    assert.equal(canExposePublication(published), true, resourceType + " media must not change publication visibility");
+    assert.equal(canExposePublication({ ...published, status: "draft" }), false, resourceType + " media must not expose a draft publication");
+    assert.equal(canExposePublication({ ...published, consentStatus: "withdrawn" }), false, resourceType + " media must not bypass withdrawn publication consent");
+    assert.equal(canExposePublication({
+      ...published,
+      identifiablePeople: true,
+      consentStatus: "verified",
+      consentScope: "internal-only"
+    }), false, resourceType + " media must not bypass the publication's consent scope");
+  }
+});
+
