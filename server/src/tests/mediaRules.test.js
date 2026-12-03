@@ -23,13 +23,16 @@ test("media upload limits use defaults and reject invalid configuration", () => 
   assert.deepEqual(mediaUploadLimits({}), {
     imageMaxBytes: 10 * 1024 * 1024,
     videoMaxBytes: 250 * 1024 * 1024,
+    audioMaxBytes: 100 * 1024 * 1024,
     imageBatchLimit: 20,
-    videoBatchLimit: 3
+    videoBatchLimit: 3,
+    audioBatchLimit: 5
   });
   assert.throws(() => mediaUploadLimits({ MEDIA_IMAGE_MAX_BYTES: "NaN" }), /MEDIA_IMAGE_MAX_BYTES/);
   const baseEnv = { MONGO_URI: "mongodb://127.0.0.1:27017/mindful_test", JWT_SECRET: "a".repeat(48) };
   assert.equal(validateRuntimeEnv(baseEnv).valid, true, "Cloudinary must remain optional for non-media server workflows");
   assert.equal(validateRuntimeEnv({ ...baseEnv, MEDIA_VIDEO_MAX_BYTES: "0" }).valid, false);
+  assert.equal(validateRuntimeEnv({ ...baseEnv, MEDIA_AUDIO_MAX_BYTES: "0" }).valid, false);
 });
 
 test("Cloudinary signatures are deterministic and do not expose the API secret", () => {
@@ -46,7 +49,13 @@ test("Cloudinary signatures are deterministic and do not expose the API secret",
     allowed_formats: "jpg,jpeg,png,webp"
   }, cloudinaryEnv.CLOUDINARY_API_SECRET));
   assert.equal(Object.hasOwn(signature, "apiSecret"), false);
-  assert.throws(() => createUploadSignature("raw", { env: cloudinaryEnv }), /supported image or video/);
+  const audioSignature = createUploadSignature("audio", { env: cloudinaryEnv, now: () => 1700000000 });
+  assert.equal(audioSignature.resourceType, "audio");
+  assert.equal(audioSignature.cloudinaryResourceType, "video");
+  assert.deepEqual(audioSignature.allowedFormats, ["mp3", "wav", "m4a", "aac", "ogg"]);
+  assert.equal(audioSignature.maxBytes, 100 * 1024 * 1024);
+  assert.equal(audioSignature.maxBatchCount, 5);
+  assert.throws(() => createUploadSignature("raw", { env: cloudinaryEnv }), /supported image, video or audio/);
   assert.throws(() => createUploadSignature("image", { env: {} }), (error) => error.statusCode === 503);
 });
 
@@ -69,6 +78,11 @@ test("uploaded media must match the signed resource policy", () => {
   assert.match(validateMediaResource({ ...image, format: "svg" }, "image", cloudinaryEnv), /format is not supported/);
   assert.match(validateMediaResource({ ...image, bytes: 12000000 }, "image", cloudinaryEnv), /size limit/);
   assert.match(validateMediaResource({ ...image, resource_type: "video" }, "image", cloudinaryEnv), /does not match/);
+  const audio = { ...image, resource_type: "video", format: "mp3", duration: 92, secure_url: "https://res.cloudinary.com/mindful-demo/video/upload/audio.mp3" };
+  assert.equal(validateMediaResource(audio, "audio", cloudinaryEnv), null);
+  assert.match(validateMediaResource({ ...audio, format: "flac" }, "audio", cloudinaryEnv), /format is not supported/);
+  assert.match(validateMediaResource({ ...audio, bytes: 120 * 1024 * 1024 }, "audio", cloudinaryEnv), /size limit/);
+  assert.match(validateMediaResource({ ...audio, duration: 0 }, "audio", cloudinaryEnv), /duration is missing/);
 });
 
 test("media metadata enforces consent review and safe field bounds", () => {
