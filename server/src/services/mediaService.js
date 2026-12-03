@@ -30,7 +30,7 @@ export async function verifyUploadedMedia(publicId, resourceType, options = {}) 
   return {
     assetId: resource.asset_id,
     publicId: resource.public_id,
-    resourceType: resource.resource_type,
+    resourceType,
     secureUrl: resource.secure_url,
     format: resource.format,
     width: resource.width,
