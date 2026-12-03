@@ -567,3 +567,34 @@
   font-size: .76rem;
   font-weight: 450;
 }
+
+
+/* Batch 2 — audio assets in the Admin Media Library */
+.media-library .media-audio-preview {
+  display: flex;
+  width: 100%;
+  height: 100%;
+  min-height: 120px;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  color: #247f83;
+  background: linear-gradient(145deg, #edf7f5 0%, #e6eef5 100%);
+}
+.media-library .media-audio-preview small {
+  color: #526d79;
+  font-size: .76rem;
+  font-weight: 750;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+}
+.media-library .media-editor-preview audio {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+}
+@media (max-width: 640px) {
+  .media-library .media-library-stats { gap: 7px; }
+  .media-library .media-library-stats span { padding: 6px 9px; font-size: .74rem; }
+}
