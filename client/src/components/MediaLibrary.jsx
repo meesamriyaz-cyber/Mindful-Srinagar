@@ -150,7 +150,7 @@ export function MediaLibrary({ token }) {
   const imageCount = useMemo(() => items.filter((item) => item.resourceType === "image").length, [items]);
   const videoCount = useMemo(() => items.filter((item) => item.resourceType === "video").length, [items]);
   const audioCount = useMemo(() => items.filter((item) => item.resourceType === "audio").length, [items]);
-  const accept = "image/jpeg,image/png,image/webp,video/mp4,video/webm,audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/ogg,audio/webm,.mp3,.wav,.m4a,.aac,.ogg";
+  const accept = "image/jpeg,image/png,image/webp,video/mp4,video/webm,audio/mpeg,audio/mp3,audio/wav,audio/x-wav,audio/mp4,audio/aac,audio/ogg,.mp3,.wav,.m4a,.aac,.ogg";
 
   return (
     <section className="media-library admin-content-workspace">
