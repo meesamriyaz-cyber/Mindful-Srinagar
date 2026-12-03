@@ -11,7 +11,8 @@ export async function verifyUploadedMedia(publicId, resourceType, options = {}) 
     error.statusCode = 400;
     throw error;
   }
-  const resource = await fetchCloudinaryAsset(publicId, resourceType, options);
+  const cloudinaryResourceType = resourceType === "audio" ? "video" : resourceType;
+  const resource = await fetchCloudinaryAsset(publicId, cloudinaryResourceType, options);
   if (!resource) {
     const error = new Error("The uploaded Cloudinary asset could not be verified");
     error.statusCode = 400;
@@ -20,7 +21,7 @@ export async function verifyUploadedMedia(publicId, resourceType, options = {}) 
   const validationError = validateMediaResource(resource, resourceType, options.env || process.env);
   if (validationError) {
     if (Number(resource.bytes) > 0) {
-      try { await destroyCloudinaryAsset(publicId, resourceType, options); } catch { /* Preserve the validation error; cleanup can be retried from Cloudinary. */ }
+      try { await destroyCloudinaryAsset(publicId, cloudinaryResourceType, options); } catch { /* Preserve the validation error; cleanup can be retried from Cloudinary. */ }
     }
     const error = new Error(validationError);
     error.statusCode = 400;
@@ -40,5 +41,5 @@ export async function verifyUploadedMedia(publicId, resourceType, options = {}) 
 }
 
 export async function removeCloudinaryMedia(publicId, resourceType) {
-  return destroyCloudinaryAsset(publicId, resourceType);
+  return destroyCloudinaryAsset(publicId, resourceType === "audio" ? "video" : resourceType);
 }
