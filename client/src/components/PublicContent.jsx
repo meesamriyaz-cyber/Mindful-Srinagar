@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CalendarDays, Image as ImageIcon, LoaderCircle, MapPin, Newspaper, Play, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Headphones, Image as ImageIcon, LoaderCircle, MapPin, Newspaper, Play, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "../lib/api.js";
 
@@ -42,10 +42,18 @@ function MediaPreview({ media, className = "", quality = "best", width = 2400, s
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [media?.secureUrl]);
   if (!media?.secureUrl || failed) return <div className={`public-content-placeholder ${className}`} role="img" aria-label="Media preview unavailable"><ImageIcon size={28} /><span>Preview unavailable</span></div>;
+  if (media.resourceType === "audio") return <div className={`public-content-audio-preview ${className}`} aria-label={media.title || "Audio media"}><Headphones size={30}/><span>Audio</span></div>;
   if (media.resourceType === "video") {
     return <div className={`public-content-video ${className}`}><video src={media.secureUrl} muted playsInline preload="metadata" aria-label={media.title || "Gallery video"} onError={() => setFailed(true)} /><span><Play size={16} fill="currentColor" /> Video</span></div>;
   }
   return <img className={className} style={style} src={getCloudinaryImageUrl(media.secureUrl, { width, quality })} alt={media.altText || media.title || "Mindful Centre"} loading="lazy" onError={() => setFailed(true)} />;
+}
+
+function MediaPlayer({ media, className = "" }) {
+  if (!media?.secureUrl) return <div className={`public-content-placeholder ${className}`} role="img" aria-label="Media unavailable"><ImageIcon size={28}/><span>Media unavailable</span></div>;
+  if (media.resourceType === "audio") return <div className={`public-content-audio-player ${className}`}><div className="public-content-audio-label"><Headphones size={20}/><span>{media.title || "Audio recording"}</span></div><audio src={media.secureUrl} controls preload="metadata" aria-label={media.title || "Audio playback"} /></div>;
+  if (media.resourceType === "video") return <div className={`public-content-video-player ${className}`}><video src={media.secureUrl} controls playsInline preload="metadata" aria-label={media.title || "Video playback"} /></div>;
+  return <img className={className} src={getCloudinaryImageUrl(media.secureUrl)} alt={media.altText || media.title || "Mindful Centre"} loading="lazy"/>;
 }
 
 function renderBody(node, key = "root") {
@@ -292,7 +300,7 @@ export function PublicContent() {
                   <>
                     <div className="public-gallery-viewer">
                       <div className="public-gallery-stage">
-                        {activeGalleryMedia ? <button type="button" className="public-gallery-image-trigger" onClick={() => setLightboxOpen(true)} aria-label="Enlarge selected photo"><MediaPreview media={activeGalleryMedia} className="public-gallery-stage-media" width={2400} quality="best" /><span className="public-gallery-zoom-hint">Click to enlarge</span></button> : <div className="public-content-placeholder"><ImageIcon size={30}/><span>No approved media in this gallery</span></div>}
+                        {activeGalleryMedia ? (activeGalleryMedia.resourceType === "image" ? <button type="button" className="public-gallery-image-trigger" onClick={() => setLightboxOpen(true)} aria-label="Enlarge selected photo"><MediaPreview media={activeGalleryMedia} className="public-gallery-stage-media" width={2400} quality="best" /><span className="public-gallery-zoom-hint">Click to enlarge</span></button> : <MediaPlayer media={activeGalleryMedia} className="public-gallery-stage-player"/>) : <div className="public-content-placeholder"><ImageIcon size={30}/><span>No approved media in this gallery</span></div>}
                         {galleryMedia.length > 1 && <>
                           <button type="button" className="public-gallery-arrow previous" onClick={() => moveGallerySlide(-1)} aria-label="Previous photo"><ArrowLeft size={21}/></button>
                           <button type="button" className="public-gallery-arrow next" onClick={() => moveGallerySlide(1)} aria-label="Next photo"><ArrowRight size={21}/></button>
@@ -315,14 +323,14 @@ export function PublicContent() {
                   {selected.summary && <p className="public-detail-summary">{selected.summary}</p>}
                   {selected.eventDate && <p className="public-detail-venue"><CalendarDays size={17} />{formatDate(selected.eventDate, { weekday: "long" })}{selected.venue ? <><span aria-hidden="true">·</span><MapPin size={16} />{selected.venue}</> : null}</p>}
                   {isGallery ? <p>{selected.description}</p> : renderBody(selected.body)}
-                  {!isGallery && selected.mediaItems?.some((media) => media?.secureUrl) && <div className="public-detail-media-grid">{selected.mediaItems.filter((media) => media?.secureUrl).map((media) => <a key={media._id} href={media.secureUrl} target="_blank" rel="noreferrer" aria-label={media.title || "Open media in a new tab"}><MediaPreview media={media} /></a>)}</div>}
+                  {!isGallery && selected.mediaItems?.some((media) => media?.secureUrl) && <div className="public-detail-media-grid">{selected.mediaItems.filter((media) => media?.secureUrl).map((media) => media.resourceType === "image" ? <a key={media._id} href={media.secureUrl} target="_blank" rel="noreferrer" aria-label={media.title || "Open image in a new tab"}><MediaPreview media={media} /></a> : <MediaPlayer key={media._id} media={media} className="public-detail-media-player"/>)}</div>}
                 </div>
               </>
             )}
           </section>
         </div>
       )}
-      {lightboxOpen && activeGalleryMedia && (
+      {lightboxOpen && activeGalleryMedia?.resourceType === "image" && (
         <div className="public-gallery-lightbox" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setLightboxOpen(false); }}>
           <section className="public-gallery-lightbox-panel" role="dialog" aria-modal="true" aria-label="Enlarged gallery image">
             <button type="button" className="public-gallery-lightbox-close" onClick={() => setLightboxOpen(false)} aria-label="Close enlarged image"><X size={23}/></button>
