@@ -26,7 +26,7 @@ export async function registerMediaAsset(req, res, next) {
     if (unexpected) return res.status(400).json({ message: "Unsupported field: " + unexpected });
     const errors = validateMediaMetadata(payload);
     if (errors.length) return sendValidationError(res, errors);
-    if (typeof payload.publicId !== "string" || !["image", "video"].includes(payload.resourceType)) return res.status(400).json({ message: "A Cloudinary public ID and resource type are required" });
+    if (typeof payload.publicId !== "string" || !["image", "video", "audio"].includes(payload.resourceType)) return res.status(400).json({ message: "A Cloudinary public ID and resource type are required" });
     const verified = await verifyUploadedMedia(payload.publicId, payload.resourceType);
     const metadata = normalizeMediaMetadata(payload);
     if (metadata.identifiablePeople === true && !metadata.consentStatus) metadata.consentStatus = "pending";
@@ -47,7 +47,7 @@ export async function listMediaAssets(req, res, next) {
     const page = Math.max(Number.parseInt(req.query.page, 10) || 1, 1);
     const filter = {};
     filter.status = req.query.status === "archived" ? "archived" : "ready";
-    if (["image", "video"].includes(req.query.resourceType)) filter.resourceType = req.query.resourceType;
+    if (["image", "video", "audio"].includes(req.query.resourceType)) filter.resourceType = req.query.resourceType;
     if (typeof req.query.category === "string" && req.query.category.trim()) filter.category = req.query.category.trim();
     if (typeof req.query.q === "string" && req.query.q.trim()) {
       const safeQuery = req.query.q.trim().slice(0, 80).replace(/[^a-z0-9 -]/gi, "");
