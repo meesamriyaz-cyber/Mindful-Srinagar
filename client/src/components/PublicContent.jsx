@@ -315,7 +315,7 @@ export function PublicContent() {
                     </div>
                   </>
                 ) : (
-                  <div className="public-detail-hero"><MediaPreview media={selected.coverMedia?.secureUrl ? selected.coverMedia : selected.mediaItems?.find((asset) => asset?.secureUrl)} /></div>
+                  <div className="public-detail-hero">{(() => { const heroMedia = selected.coverMedia?.secureUrl ? selected.coverMedia : selected.mediaItems?.find((asset) => asset?.secureUrl); return heroMedia?.resourceType === "image" ? <MediaPreview media={heroMedia}/> : <MediaPlayer media={heroMedia}/>; })()}</div>
                 )}
                 <div className="public-detail-copy">
                   <div className="public-content-meta"><span>{isGallery ? selected.category || "Gallery" : selected.type}</span><time>{formatDate(selected.eventDate || selected.publishedAt)}</time></div>
