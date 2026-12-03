@@ -2,25 +2,27 @@ import { mediaUploadLimits } from "../config/env.js";
 
 const IMAGE_FORMATS = new Set(["jpg", "jpeg", "png", "webp"]);
 const VIDEO_FORMATS = new Set(["mp4", "webm"]);
+const AUDIO_FORMATS = new Set(["mp3", "wav", "m4a", "aac", "ogg"]);
+const cloudinaryResourceTypeFor = (resourceType) => resourceType === "audio" ? "video" : resourceType;
 const CATEGORIES = new Set(["centre-activities", "workshops", "awareness", "training", "research", "facilities", "other"]);
 const CONSENT_STATUSES = new Set(["not-required", "pending", "verified", "withdrawn"]);
 const CONSENT_SCOPES = new Set(["internal-only", "website", "website-and-social", "all-public"]);
 
 export function validateMediaResource(resource, resourceType, env = process.env) {
-  if (!resource || !["image", "video"].includes(resourceType)) return "A valid Cloudinary media resource is required";
-  if (resource.resource_type !== resourceType || resource.type !== "upload") return "Cloudinary resource type does not match the upload request";
+  if (!resource || !["image", "video", "audio"].includes(resourceType)) return "A valid Cloudinary media resource is required";
+  if (resource.resource_type !== cloudinaryResourceTypeFor(resourceType) || resource.type !== "upload") return "Cloudinary resource type does not match the upload request";
   if (typeof resource.public_id !== "string" || !(resource.public_id.startsWith("mindful/media/") || resource.asset_folder === "mindful/media")) return "Media must be uploaded into the approved Mindful media folder";
   if (typeof resource.asset_id !== "string" || !resource.asset_id) return "Cloudinary asset identity is missing";
   if (typeof resource.secure_url !== "string" || !resource.secure_url.startsWith("https://res.cloudinary.com/")) return "Cloudinary did not return a valid secure media URL";
   if (!Number.isSafeInteger(Number(resource.bytes)) || Number(resource.bytes) <= 0) return "Cloudinary returned an invalid file size";
   const limits = mediaUploadLimits(env);
-  const maximum = resourceType === "image" ? limits.imageMaxBytes : limits.videoMaxBytes;
+  const maximum = resourceType === "image" ? limits.imageMaxBytes : resourceType === "audio" ? limits.audioMaxBytes : limits.videoMaxBytes;
   if (Number(resource.bytes) > maximum) return "The uploaded file exceeds the " + (resourceType === "image" ? "image" : "video") + " size limit";
   const format = String(resource.format || "").toLowerCase();
-  const allowed = resourceType === "image" ? IMAGE_FORMATS : VIDEO_FORMATS;
+  const allowed = resourceType === "image" ? IMAGE_FORMATS : resourceType === "audio" ? AUDIO_FORMATS : VIDEO_FORMATS;
   if (!allowed.has(format)) return "This media format is not supported";
   if (resourceType === "image" && (!Number.isFinite(Number(resource.width)) || Number(resource.width) < 1 || !Number.isFinite(Number(resource.height)) || Number(resource.height) < 1)) return "Cloudinary image dimensions are missing";
-  if (resourceType === "video" && (!Number.isFinite(Number(resource.duration)) || Number(resource.duration) <= 0)) return "Cloudinary video duration is missing";
+  if (["video", "audio"].includes(resourceType) && (!Number.isFinite(Number(resource.duration)) || Number(resource.duration) <= 0)) return "Cloudinary media duration is missing";
   return null;
 }
 
