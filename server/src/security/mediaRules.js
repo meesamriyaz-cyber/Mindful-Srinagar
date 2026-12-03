@@ -17,7 +17,7 @@ export function validateMediaResource(resource, resourceType, env = process.env)
   if (!Number.isSafeInteger(Number(resource.bytes)) || Number(resource.bytes) <= 0) return "Cloudinary returned an invalid file size";
   const limits = mediaUploadLimits(env);
   const maximum = resourceType === "image" ? limits.imageMaxBytes : resourceType === "audio" ? limits.audioMaxBytes : limits.videoMaxBytes;
-  if (Number(resource.bytes) > maximum) return "The uploaded file exceeds the " + (resourceType === "image" ? "image" : "video") + " size limit";
+  if (Number(resource.bytes) > maximum) return "The uploaded file exceeds the " + (resourceType === "image" ? "image" : resourceType === "audio" ? "audio" : "video") + " size limit";
   const format = String(resource.format || "").toLowerCase();
   const allowed = resourceType === "image" ? IMAGE_FORMATS : resourceType === "audio" ? AUDIO_FORMATS : VIDEO_FORMATS;
   if (!allowed.has(format)) return "This media format is not supported";
