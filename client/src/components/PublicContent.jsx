@@ -267,8 +267,9 @@ export function PublicContent() {
 
   useEffect(() => {
     const viewport = carouselRef.current;
-    if (!viewport || loading || carouselPaused || selected || items.length < 2) return undefined;
+    if (!viewport || loading || carouselPaused || selected || items.length < 2 || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return undefined;
     const interval = window.setInterval(() => {
+      if (document.hidden) return;
       const firstCard = viewport.querySelector(".public-carousel-card");
       if (!firstCard) return;
       const styles = window.getComputedStyle(viewport);
@@ -306,6 +307,11 @@ export function PublicContent() {
     else if (direction > 0 && atEnd && page >= pages) viewport.scrollTo({ left: 0, behavior: "smooth" });
     else viewport.scrollBy({ left: step * direction, behavior: "smooth" });
   };
+
+  useEffect(() => {
+    setCarouselPaused(false);
+    if (carouselRef.current) carouselRef.current.scrollTo({ left: 0, behavior: "auto" });
+  }, [activeTab]);
 
   useEffect(() => {
     const onTabRequest = (event) => {
