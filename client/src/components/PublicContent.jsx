@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CalendarDays, Headphones, Image as ImageIcon, LoaderCircle, MapPin, Newspaper, Play, Pause, Volume2, VolumeX, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Headphones, Image as ImageIcon, LoaderCircle, MapPin, Newspaper, Play, Pause, Volume2, VolumeX, Maximize2, RotateCcw, X, ZoomIn, ZoomOut, Sparkles } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { motion } from "framer-motion";
 import { apiRequest } from "../lib/api.js";
@@ -39,10 +39,10 @@ function getCloudinaryImageUrl(url, { width = 2400, quality = "best" } = {}) {
   }
 }
 
-function MediaPreview({ media, className = "", quality = "best", width = 2400, style }) {
+function MediaPreview({ media, className = "", quality = "best", width = 2400, style, fallbackTitle = "Mindful stories", fallbackCategory = "From our centre" }) {
   const [failed, setFailed] = useState(false);
   useEffect(() => setFailed(false), [media?.secureUrl]);
-  if (!media?.secureUrl || failed) return <div className={`public-content-placeholder ${className}`} role="img" aria-label="Media preview unavailable"><ImageIcon size={28} /><span>Preview unavailable</span></div>;
+  if (!media?.secureUrl || failed) return <div className={`public-content-placeholder public-content-branded-fallback ${className}`} role="img" aria-label={`${fallbackCategory}: ${fallbackTitle}`}><span className="public-fallback-mark"><Sparkles size={22}/></span><span className="public-fallback-category">{fallbackCategory}</span><strong>{fallbackTitle}</strong><span className="public-fallback-brand">MINDFUL · SRINAGAR</span></div>;
   if (media.resourceType === "audio") return <div className={`public-content-audio-preview ${className}`} aria-label={media.title || "Audio media"}><Headphones size={30}/><span>Audio</span></div>;
   if (media.resourceType === "video") {
     return <div className={`public-content-video ${className}`}><video src={media.secureUrl} muted playsInline preload="metadata" aria-label={media.title || "Gallery video"} onError={() => setFailed(true)} /><span><Play size={16} fill="currentColor" /> Video</span></div>;
@@ -179,7 +179,7 @@ function ContentCard({ item, onOpen, gallery = false }) {
   return (
     <article className={gallery ? "public-gallery-card" : "public-story-card"}>
       <button type="button" className="public-content-card-media" onClick={() => onOpen(item)} aria-label={`Open ${item.title}`}>
-        <MediaPreview media={media} width={900} quality="good" />
+        <MediaPreview media={media} width={900} quality="good" fallbackTitle={item.title} fallbackCategory={gallery ? item.category || "Gallery" : item.type || "Centre update"} />
         {gallery && <span className="public-gallery-count">{item.mediaItems?.length || 0} items</span>}
       </button>
       <div className="public-content-card-copy">
