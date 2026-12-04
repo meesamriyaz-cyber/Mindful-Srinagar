@@ -82,7 +82,11 @@ test("uploaded media must match the signed resource policy", () => {
   assert.equal(validateMediaResource(audio, "audio", cloudinaryEnv), null);
   assert.match(validateMediaResource({ ...audio, format: "flac" }, "audio", cloudinaryEnv), /format is not supported/);
   assert.match(validateMediaResource({ ...audio, bytes: 120 * 1024 * 1024 }, "audio", cloudinaryEnv), /size limit/);
-  assert.match(validateMediaResource({ ...audio, duration: 0 }, "audio", cloudinaryEnv), /duration is missing/);
+  assert.match(validateMediaResource({ ...audio, duration: 0 }, "audio", cloudinaryEnv), /duration is invalid/);
+  const { duration: omittedDuration, ...videoWithoutDuration } = { ...audio, resource_type: "video", format: "mp4" };
+  assert.equal(validateMediaResource(videoWithoutDuration, "video", cloudinaryEnv), null);
+  const { duration: omittedAudioDuration, ...audioWithoutDuration } = audio;
+  assert.equal(validateMediaResource(audioWithoutDuration, "audio", cloudinaryEnv), null);
 });
 
 test("media metadata enforces consent review and safe field bounds", () => {
