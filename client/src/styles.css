@@ -4965,3 +4965,72 @@ html {
   .public-media-carousel .public-content-card-copy { padding: 15px 16px 17px; }
   .public-media-carousel .public-content-card-copy h3 { font-size: 1rem; }
 }
+
+
+/* Responsive video player controls: size controls to the player, not the viewport. */
+.public-content-video-player {
+  container-type: inline-size;
+  container-name: mindful-player;
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+}
+.public-content-video-player video {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.mindful-video-controls {
+  display: grid;
+  grid-template-columns: 38px auto minmax(64px, 1fr) auto 38px minmax(48px, 68px) 64px 38px;
+  align-items: center;
+  gap: clamp(5px, 1.1cqi, 10px);
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 10px clamp(8px, 1.6cqi, 14px);
+  overflow: hidden;
+}
+.mindful-video-controls > * { min-width: 0; }
+.mindful-video-controls button { width: 36px; }
+.mindful-video-time { font-size: clamp(.62rem, 1.2cqi, .72rem); }
+.mindful-video-seek { width: 100%; min-width: 0; }
+.mindful-video-volume { width: 100%; min-width: 0; }
+.mindful-video-speed { width: 100%; min-width: 0; padding-inline: 3px; }
+@container mindful-player (max-width: 620px) {
+  .mindful-video-controls {
+    grid-template-columns: 36px auto minmax(56px, 1fr) auto 36px 62px 36px;
+    gap: 6px;
+  }
+  .mindful-video-volume { display: none; }
+}
+@container mindful-player (max-width: 430px) {
+  .mindful-video-controls {
+    grid-template-columns: 36px auto minmax(60px, 1fr) auto 36px 62px 36px;
+    grid-template-rows: auto auto;
+    row-gap: 9px;
+    padding: 9px;
+  }
+  .mindful-video-seek {
+    grid-column: 1 / -1;
+    grid-row: 2;
+    width: 100%;
+  }
+  .mindful-video-time { font-size: .65rem; }
+}
+@container mindful-player (max-width: 340px) {
+  .mindful-video-controls {
+    grid-template-columns: 34px auto minmax(36px, 1fr) auto 34px 56px;
+    gap: 5px;
+  }
+  .mindful-video-controls > .mindful-video-icon:last-child { display: none; }
+  .mindful-video-controls button { width: 34px; height: 34px; }
+  .mindful-video-speed { font-size: .66rem; }
+}
+@media (max-width: 680px) {
+  .public-content-video-player { width: 100%; }
+  .public-content-video-player video { min-height: 0; max-height: 52vh; }
+  .mindful-video-controls { flex-wrap: nowrap; }
+  .mindful-video-volume { display: none; }
+  .mindful-video-seek { order: initial; flex-basis: auto; }
+}
