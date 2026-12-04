@@ -103,6 +103,17 @@ function VideoMediaPlayer({ media, className = "" }) {
     if (videoRef.current) videoRef.current.muted = next;
   };
 
+  useEffect(() => {
+    const handleFullscreenEscape = (event) => {
+      if (event.key !== "Escape" || !document.fullscreenElement) return;
+      if (document.fullscreenElement === shellRef.current) {
+        document.exitFullscreen?.().catch(() => {});
+      }
+    };
+    document.addEventListener("keydown", handleFullscreenEscape);
+    return () => document.removeEventListener("keydown", handleFullscreenEscape);
+  }, []);
+
   const toggleFullscreen = async () => {
     const shell = shellRef.current;
     if (!shell) return;
