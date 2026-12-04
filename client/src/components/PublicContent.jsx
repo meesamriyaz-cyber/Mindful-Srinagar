@@ -66,6 +66,7 @@ function VideoMediaPlayer({ media, className = "" }) {
   const [volume, setVolume] = useState(1);
   const [muted, setMuted] = useState(false);
   const [playbackRate, setPlaybackRate] = useState(1);
+  const [isFullscreen, setIsFullscreen] = useState(false);
 
   useEffect(() => {
     setPlaying(false);
@@ -104,14 +105,15 @@ function VideoMediaPlayer({ media, className = "" }) {
   };
 
   useEffect(() => {
-    const handleFullscreenEscape = (event) => {
-      if (event.key !== "Escape" || !document.fullscreenElement) return;
-      if (document.fullscreenElement === shellRef.current) {
-        document.exitFullscreen?.().catch(() => {});
-      }
+    const syncFullscreenState = () => {
+      setIsFullscreen(document.fullscreenElement === shellRef.current);
     };
-    document.addEventListener("keydown", handleFullscreenEscape);
-    return () => document.removeEventListener("keydown", handleFullscreenEscape);
+    document.addEventListener("fullscreenchange", syncFullscreenState);
+    document.addEventListener("webkitfullscreenchange", syncFullscreenState);
+    return () => {
+      document.removeEventListener("fullscreenchange", syncFullscreenState);
+      document.removeEventListener("webkitfullscreenchange", syncFullscreenState);
+    };
   }, []);
 
   const toggleFullscreen = async () => {
@@ -124,7 +126,7 @@ function VideoMediaPlayer({ media, className = "" }) {
   };
 
   return (
-    <div ref={shellRef} className={`public-content-video-player ${className}`}>
+    <div ref={shellRef} className={`public-content-video-player ${className}${isFullscreen ? " is-fullscreen" : ""}`}>
       <video
         ref={videoRef}
         src={media.secureUrl}
