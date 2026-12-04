@@ -387,6 +387,8 @@ export function PublicContent() {
         <div className="public-content-state"><ImageIcon size={27} /><strong>No {currentTab.label.toLowerCase()} published yet</strong><span>New updates will appear here when they are ready to share.</span></div>
       )}
 
+      </div>
+
       {selected && (
         <div className="public-content-overlay" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) { detailRequestId.current += 1; setSelected(null); } }}>
           <section className="public-content-dialog" role="dialog" aria-modal="true" aria-label={selected.title}>
