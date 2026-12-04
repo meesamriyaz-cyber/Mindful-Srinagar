@@ -1,3 +1,144 @@
+
+/* Custom Mindful video controls — always visible, with seeking and playback speed */
+.public-content-video-player {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  align-content: stretch;
+  overflow: hidden;
+  border: 1px solid rgba(120, 157, 151, .38);
+  border-radius: 18px;
+  background: #07171d;
+  box-shadow: 0 14px 34px rgba(19, 54, 59, .16);
+}
+.public-content-video-player::before { display: none; }
+.public-content-video-player video {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 180px;
+  max-height: min(68vh, 720px);
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #07171d;
+  cursor: pointer;
+}
+.mindful-video-controls {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-height: 58px;
+  padding: 10px 14px;
+  color: #f4fbf8;
+  background: linear-gradient(100deg, #123e39, #153c4b);
+}
+.mindful-video-controls button {
+  display: inline-grid;
+  flex: 0 0 auto;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 1px solid rgba(215, 239, 232, .22);
+  border-radius: 10px;
+  background: rgba(255,255,255,.09);
+  color: #fff;
+  cursor: pointer;
+}
+.mindful-video-controls button:hover { background: rgba(255,255,255,.18); }
+.mindful-video-controls button:focus-visible,
+.mindful-video-controls input:focus-visible,
+.mindful-video-controls select:focus-visible {
+  outline: 2px solid #a5e2cf;
+  outline-offset: 2px;
+}
+.mindful-video-controls .mindful-video-play {
+  border-color: #9bd3c0;
+  background: #d9eee5;
+  color: #17483e;
+}
+.mindful-video-time {
+  flex: 0 0 auto;
+  color: #e1eeea;
+  font-size: .72rem;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+.mindful-video-seek,
+.mindful-video-volume {
+  min-width: 0;
+  height: 5px;
+  margin: 0;
+  border: 0;
+  border-radius: 99px;
+  appearance: none;
+  background: linear-gradient(to right, #9ed8c4 var(--video-progress, 0%), rgba(255,255,255,.28) var(--video-progress, 0%));
+  cursor: pointer;
+}
+.mindful-video-seek { flex: 1 1 auto; }
+.mindful-video-volume {
+  flex: 0 1 76px;
+  width: 76px;
+  background: linear-gradient(to right, #9ed8c4 0%, #9ed8c4 100%);
+}
+.mindful-video-seek::-webkit-slider-thumb,
+.mindful-video-volume::-webkit-slider-thumb {
+  width: 13px;
+  height: 13px;
+  border: 2px solid #164b43;
+  border-radius: 50%;
+  appearance: none;
+  background: #fff;
+}
+.mindful-video-seek::-moz-range-thumb,
+.mindful-video-volume::-moz-range-thumb {
+  width: 10px;
+  height: 10px;
+  border: 2px solid #164b43;
+  border-radius: 50%;
+  background: #fff;
+}
+.mindful-video-speed {
+  flex: 0 0 auto;
+  min-height: 34px;
+  padding: 0 5px;
+  border: 1px solid rgba(215, 239, 232, .24);
+  border-radius: 8px;
+  background: #174a49;
+  color: #fff;
+  font-size: .72rem;
+}
+.public-content-video-player:fullscreen {
+  display: grid;
+  grid-template-rows: minmax(0, 1fr) auto;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: 0;
+  background: #061216;
+}
+.public-content-video-player:fullscreen video {
+  width: 100%;
+  height: 100%;
+  max-height: none;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+@media (max-width: 680px) {
+  .public-content-video-player { border-radius: 13px; }
+  .mindful-video-controls {
+    flex-wrap: wrap;
+    gap: 8px;
+    min-height: 0;
+    padding: 10px;
+  }
+  .mindful-video-seek { order: 2; flex-basis: calc(100% - 2px); }
+  .mindful-video-time { font-size: .68rem; }
+  .mindful-video-volume { display: none; }
+  .mindful-video-speed { margin-left: auto; }
+  .public-content-video-player video { min-height: 160px; max-height: 52vh; }
+}
+
 :root {
   color-scheme: light;
   --teal: #23a6a0;
