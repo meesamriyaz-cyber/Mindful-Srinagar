@@ -22,7 +22,9 @@ export function validateMediaResource(resource, resourceType, env = process.env)
   const allowed = resourceType === "image" ? IMAGE_FORMATS : resourceType === "audio" ? AUDIO_FORMATS : VIDEO_FORMATS;
   if (!allowed.has(format)) return "This media format is not supported";
   if (resourceType === "image" && (!Number.isFinite(Number(resource.width)) || Number(resource.width) < 1 || !Number.isFinite(Number(resource.height)) || Number(resource.height) < 1)) return "Cloudinary image dimensions are missing";
-  if (["video", "audio"].includes(resourceType) && (!Number.isFinite(Number(resource.duration)) || Number(resource.duration) <= 0)) return "Cloudinary media duration is missing";
+  // Cloudinary may omit duration from the Admin API resource response even when the uploaded video is valid.
+  // Duration is optional metadata; validate it only when Cloudinary supplies a value.
+  if (["video", "audio"].includes(resourceType) && resource.duration != null && (!Number.isFinite(Number(resource.duration)) || Number(resource.duration) <= 0)) return "Cloudinary media duration is invalid";
   return null;
 }
 
