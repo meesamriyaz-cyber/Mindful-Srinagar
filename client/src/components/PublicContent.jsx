@@ -174,7 +174,7 @@ function renderBody(node, key = "root") {
 }
 
 function ContentCard({ item, onOpen, gallery = false }) {
-  const media = item.coverMedia?.secureUrl ? item.coverMedia : item.mediaItems?.find((asset) => asset?.secureUrl);
+  const media = item.coverMedia?.secureUrl ? item.coverMedia : item.mediaItems?.find((asset) => asset?.resourceType === "image" && asset?.secureUrl) || item.mediaItems?.find((asset) => asset?.secureUrl) || null;
   return (
     <article className={gallery ? "public-gallery-card" : "public-story-card"}>
       <button type="button" className="public-content-card-media" onClick={() => onOpen(item)} aria-label={`Open ${item.title}`}>
