@@ -46,7 +46,7 @@ function MediaPreview({ media, className = "", quality = "best", width = 2400, s
   if (media.resourceType === "video") {
     return <div className={`public-content-video ${className}`}><video src={media.secureUrl} muted playsInline preload="metadata" aria-label={media.title || "Gallery video"} onError={() => setFailed(true)} /><span><Play size={16} fill="currentColor" /> Video</span></div>;
   }
-  return <img className={className} style={style} src={getCloudinaryImageUrl(media.secureUrl, { width, quality })} alt={media.altText || media.title || "Mindful Centre"} loading="lazy" onError={() => setFailed(true)} />;
+  return <img className={className} style={style} src={media.secureUrl} alt={media.altText || media.title || "Mindful Centre"} loading="lazy" onError={() => setFailed(true)} />;
 }
 
 function formatMediaTime(value) {
@@ -355,6 +355,7 @@ export function PublicContent() {
 
   return (
     <section className="section public-content-section" id="stories">
+      <div className="public-content-inner">
       <div className="public-content-heading">
         <div className="section-heading">
           <p className="eyebrow">From Mindful</p>
@@ -423,7 +424,8 @@ export function PublicContent() {
                 </div>
               </>
             )}
-          </section>
+          </div>
+      </section>
         </div>
       )}
       {lightboxOpen && activeGalleryMedia?.resourceType === "image" && (
