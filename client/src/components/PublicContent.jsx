@@ -360,15 +360,6 @@ export function PublicContent() {
   return (
     <section className="section public-content-section" id="stories">
       <div className="public-content-inner">
-      <div className="public-content-heading">
-        <div className="section-heading">
-          <p className="eyebrow">From Mindful</p>
-          <h2>Stories, milestones and moments that matter.</h2>
-          <p>Updates from our centre, useful perspectives and glimpses of the people and activities that shape our work.</p>
-        </div>
-        <div className="public-content-heading-note"><span>Care</span><span>Learning</span><span>Community</span></div>
-      </div>
-
       <div className="public-content-tabs" role="tablist" aria-label="Explore Mindful updates">
         {tabs.map((tab) => {
           const Icon = tab.icon;
