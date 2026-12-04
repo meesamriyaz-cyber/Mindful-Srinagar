@@ -299,6 +299,10 @@ export function PublicContent() {
   }
 
   const isGallery = activeTab === "gallery";
+  const selectedHeroMedia = selected
+    ? (selected.coverMedia?.secureUrl ? selected.coverMedia : selected.mediaItems?.find((asset) => asset?.secureUrl) || null)
+    : null;
+  const selectedRelatedMedia = selected?.mediaItems?.filter((media) => media?.secureUrl && (!selectedHeroMedia || (media._id !== selectedHeroMedia._id && media.secureUrl !== selectedHeroMedia.secureUrl))) || [];
   const galleryMedia = selected && isGallery
     ? (() => {
         const media = selected.mediaItems?.filter((asset) => asset?.secureUrl) || [];
@@ -414,7 +418,7 @@ export function PublicContent() {
                     </div>
                   </>
                 ) : (
-                  <div className="public-detail-hero">{(() => { const heroMedia = selected.coverMedia?.secureUrl ? selected.coverMedia : selected.mediaItems?.find((asset) => asset?.secureUrl); return heroMedia?.resourceType === "image" ? <MediaPreview media={heroMedia}/> : <MediaPlayer media={heroMedia}/>; })()}</div>
+                  <div className="public-detail-hero">{selectedHeroMedia?.resourceType === "image" ? <MediaPreview media={selectedHeroMedia}/> : <MediaPlayer media={selectedHeroMedia}/>}</div>
                 )}
                 <div className="public-detail-copy">
                   <div className="public-content-meta"><span>{isGallery ? selected.category || "Gallery" : selected.type}</span><time>{formatDate(selected.eventDate || selected.publishedAt)}</time></div>
@@ -422,7 +426,7 @@ export function PublicContent() {
                   {selected.summary && <p className="public-detail-summary">{selected.summary}</p>}
                   {selected.eventDate && <p className="public-detail-venue"><CalendarDays size={17} />{formatDate(selected.eventDate, { weekday: "long" })}{selected.venue ? <><span aria-hidden="true">·</span><MapPin size={16} />{selected.venue}</> : null}</p>}
                   {isGallery ? <p>{selected.description}</p> : renderBody(selected.body)}
-                  {!isGallery && selected.mediaItems?.some((media) => media?.secureUrl) && <div className="public-detail-media-grid">{selected.mediaItems.filter((media) => media?.secureUrl).map((media) => media.resourceType === "image" ? <a key={media._id} href={media.secureUrl} target="_blank" rel="noreferrer" aria-label={media.title || "Open image in a new tab"}><MediaPreview media={media} /></a> : <MediaPlayer key={media._id} media={media} className="public-detail-media-player"/>)}</div>}
+                  {!isGallery && selectedRelatedMedia.length > 0 && <div className="public-detail-media-grid">{selectedRelatedMedia.map((media) => media.resourceType === "image" ? <a key={media._id || media.secureUrl} href={media.secureUrl} target="_blank" rel="noreferrer" aria-label={media.title || "Open image in a new tab"}><MediaPreview media={media} /></a> : <MediaPlayer key={media._id || media.secureUrl} media={media} className="public-detail-media-player"/>)}</div>}
                 </div>
               </>
             )}
