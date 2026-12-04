@@ -1,5 +1,6 @@
 import { ArrowLeft, ArrowRight, CalendarDays, Headphones, Image as ImageIcon, LoaderCircle, MapPin, Newspaper, Play, Pause, Volume2, VolumeX, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { motion } from "framer-motion";
 import { apiRequest } from "../lib/api.js";
 
 const tabs = [
@@ -202,6 +203,9 @@ export function PublicContent() {
   const [pages, setPages] = useState(1);
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
+  const [carouselPaused, setCarouselPaused] = useState(false);
+  const carouselRef = useRef(null);
+  const carouselLoadLockRef = useRef(false);
   const [error, setError] = useState("");
   const [selected, setSelected] = useState(null);
   const [selectedMediaIndex, setSelectedMediaIndex] = useState(0);
@@ -237,10 +241,12 @@ export function PublicContent() {
       setItems((previous) => append ? [...previous, ...nextItems] : nextItems);
       setPage(Number(result.page) || nextPage);
       setPages(Math.max(Number(result.pages) || 1, 1));
+      return nextItems.length > 0;
     } catch (requestError) {
       if (requestId !== listRequestId.current) return;
       if (!append) setItems([]);
       setError(requestError.message || "Published content could not be loaded.");
+      return false;
     } finally {
       if (requestId === listRequestId.current) {
         setLoading(false);
@@ -258,6 +264,48 @@ export function PublicContent() {
     setPages(1);
     loadPage(1);
   }, [loadPage]);
+
+  useEffect(() => {
+    const viewport = carouselRef.current;
+    if (!viewport || loading || carouselPaused || selected || items.length < 2) return undefined;
+    const interval = window.setInterval(() => {
+      const firstCard = viewport.querySelector(".public-carousel-card");
+      if (!firstCard) return;
+      const styles = window.getComputedStyle(viewport);
+      const gap = Number.parseFloat(styles.columnGap || styles.gap) || 20;
+      const step = firstCard.getBoundingClientRect().width + gap;
+      const atEnd = viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - step * 0.55;
+      if (atEnd) {
+        if (page < pages && !carouselLoadLockRef.current) {
+          carouselLoadLockRef.current = true;
+          loadPage(page + 1, true).finally(() => { carouselLoadLockRef.current = false; });
+        } else if (page >= pages) {
+          viewport.scrollTo({ left: 0, behavior: "smooth" });
+        }
+        return;
+      }
+      viewport.scrollBy({ left: step, behavior: "smooth" });
+    }, 5200);
+    return () => window.clearInterval(interval);
+  }, [activeTab, carouselPaused, items.length, loading, loadPage, page, pages, selected]);
+
+  const moveCarousel = (direction) => {
+    const viewport = carouselRef.current;
+    if (!viewport) return;
+    const firstCard = viewport.querySelector(".public-carousel-card");
+    if (!firstCard) return;
+    const styles = window.getComputedStyle(viewport);
+    const gap = Number.parseFloat(styles.columnGap || styles.gap) || 20;
+    const step = firstCard.getBoundingClientRect().width + gap;
+    const atEnd = direction > 0 && viewport.scrollLeft + viewport.clientWidth >= viewport.scrollWidth - step * 0.55;
+    if (atEnd && page < pages && !carouselLoadLockRef.current) {
+      carouselLoadLockRef.current = true;
+      loadPage(page + 1, true).finally(() => { carouselLoadLockRef.current = false; });
+    }
+    if (direction < 0 && viewport.scrollLeft <= 2) viewport.scrollTo({ left: viewport.scrollWidth, behavior: "smooth" });
+    else if (direction > 0 && atEnd && page >= pages) viewport.scrollTo({ left: 0, behavior: "smooth" });
+    else viewport.scrollBy({ left: step * direction, behavior: "smooth" });
+  };
 
   useEffect(() => {
     const onTabRequest = (event) => {
@@ -372,12 +420,53 @@ export function PublicContent() {
       ) : error ? (
         <div className="public-content-state public-content-error" role="alert"><strong>Unable to load {currentTab.label.toLowerCase()}</strong><span>{error}</span><button className="secondary-button" type="button" onClick={() => loadPage(1)}>Try again</button></div>
       ) : items.length ? (
-        <>
-          <div className={isGallery ? "public-gallery-grid" : "public-story-grid"}>
-            {items.map((item) => <ContentCard key={item._id} item={item} gallery={isGallery} onOpen={openItem} />)}
+        <section
+          className={`public-media-carousel ${isGallery ? "is-gallery" : `is-${activeTab}`}`}
+          onMouseEnter={() => setCarouselPaused(true)}
+          onMouseLeave={() => setCarouselPaused(false)}
+          onFocusCapture={() => setCarouselPaused(true)}
+          onBlurCapture={(event) => { if (!event.currentTarget.contains(event.relatedTarget)) setCarouselPaused(false); }}
+          aria-label={`${currentTab.label} carousel`}
+        >
+          <div className="public-media-carousel-toolbar">
+            <div className="public-media-carousel-caption">
+              <span className="eyebrow">{isGallery ? "Moments at Mindful" : `Latest ${currentTab.label.toLowerCase()}`}</span>
+              <span>{items.length}{pages > page ? "+" : ""} {items.length === 1 ? "story" : "stories"}</span>
+            </div>
+            <div className="public-media-carousel-actions">
+              <span className="public-media-carousel-status">{carouselPaused ? "Paused" : "Auto-playing"}</span>
+              <button type="button" onClick={() => setCarouselPaused((value) => !value)} aria-label={carouselPaused ? "Resume carousel" : "Pause carousel"}>{carouselPaused ? <Play size={16}/> : <Pause size={16}/>}</button>
+              <button type="button" onClick={() => moveCarousel(-1)} aria-label="Previous items"><ArrowLeft size={17}/></button>
+              <button type="button" onClick={() => moveCarousel(1)} aria-label="Next items"><ArrowRight size={17}/></button>
+            </div>
           </div>
-          {page < pages && <div className="public-content-load-more"><button className="secondary-button" type="button" disabled={loadingMore} onClick={() => loadPage(page + 1, true)}>{loadingMore ? <LoaderCircle className="public-content-spinner" size={17} /> : null}Load more</button></div>}
-        </>
+          <div className="public-media-carousel-viewport" ref={carouselRef} onScroll={(event) => {
+            const node = event.currentTarget;
+            const remaining = node.scrollWidth - node.clientWidth - node.scrollLeft;
+            if (remaining < node.clientWidth * 0.65 && page < pages && !loadingMore && !carouselLoadLockRef.current) {
+              carouselLoadLockRef.current = true;
+              loadPage(page + 1, true).finally(() => { carouselLoadLockRef.current = false; });
+            }
+          }}>
+            <div className="public-media-carousel-track">
+              {items.map((item, index) => (
+                <motion.div
+                  key={item._id}
+                  className="public-carousel-card"
+                  initial={{ opacity: 0, y: 18 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.42, delay: Math.min(index % 4, 3) * 0.055, ease: [0.22, 1, 0.36, 1] }}
+                >
+                  <ContentCard item={item} gallery={isGallery} onOpen={openItem} />
+                </motion.div>
+              ))}
+            </div>
+          </div>
+          <div className="public-media-carousel-footer">
+            <span>{loadingMore ? "Loading more stories…" : page < pages ? "More stories load as you explore" : "You're all caught up"}</span>
+            <div className="public-media-carousel-progress"><span style={{ width: `${Math.min(100, (items.length / Math.max(items.length, PAGE_SIZE)) * 100)}%` }}/></div>
+          </div>
+        </section>
       ) : (
         <div className="public-content-state"><ImageIcon size={27} /><strong>No {currentTab.label.toLowerCase()} published yet</strong><span>New updates will appear here when they are ready to share.</span></div>
       )}
