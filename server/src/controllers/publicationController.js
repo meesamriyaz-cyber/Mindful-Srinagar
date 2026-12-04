@@ -164,8 +164,9 @@ export async function listPublicMedia(req, res, next) {
     if (typeof req.query.category === "string" && req.query.category.trim()) filter.category = req.query.category.trim();
     const [items, total] = await Promise.all([
       Publication.find(filter)
-        .select("title slug type status summary category tags coverMedia eventDate venue publishedAt identifiablePeople consentStatus consentScope")
+        .select("title slug type status summary category tags coverMedia mediaItems eventDate venue publishedAt identifiablePeople consentStatus consentScope")
         .populate("coverMedia", "secureUrl resourceType format title status identifiablePeople consentStatus consentScope")
+        .populate("mediaItems", "secureUrl resourceType format title caption altText status identifiablePeople consentStatus consentScope")
         .sort({ publishedAt: -1, createdAt: -1 }).skip((page - 1) * limit).limit(limit).lean(),
       Publication.countDocuments(filter)
     ]);
@@ -178,6 +179,7 @@ export async function listPublicMedia(req, res, next) {
       category: item.category,
       tags: item.tags,
       coverMedia: toPublicMediaAsset(item.coverMedia),
+      mediaItems: (item.mediaItems || []).map(toPublicMediaAsset).filter(Boolean),
       eventDate: item.eventDate,
       venue: item.venue,
       publishedAt: item.publishedAt
