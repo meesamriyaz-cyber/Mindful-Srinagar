@@ -5088,3 +5088,32 @@ html {
     padding: 8px;
   }
 }
+
+/* Fullscreen layout correction: hide the decorative title so video receives the full stage. */
+.public-content-video-player:fullscreen::before,
+.public-content-video-player:-webkit-full-screen::before {
+  display: none !important;
+  content: none !important;
+}
+.public-content-video-player:fullscreen,
+.public-content-video-player:-webkit-full-screen {
+  grid-template-rows: minmax(0, 1fr) auto !important;
+  align-items: stretch;
+  justify-items: stretch;
+}
+.public-content-video-player:fullscreen video,
+.public-content-video-player:-webkit-full-screen video {
+  grid-row: 1;
+  align-self: stretch;
+  justify-self: stretch;
+  min-height: 0 !important;
+  max-height: none !important;
+  height: 100% !important;
+  width: 100% !important;
+  object-fit: contain !important;
+}
+.public-content-video-player:fullscreen .mindful-video-controls,
+.public-content-video-player:-webkit-full-screen .mindful-video-controls {
+  grid-row: 2;
+  align-self: end;
+}
