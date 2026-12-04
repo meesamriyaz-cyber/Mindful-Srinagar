@@ -4750,3 +4750,64 @@ html {
   .public-story-card .public-content-card-copy h3 { min-height: 0; }
   .public-story-card .public-content-card-copy p { min-height: 0; }
 }
+
+
+/* Public content layout boundary: keep cards inside the site's content column. */
+.public-content-section {
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow-x: clip;
+}
+.public-content-inner {
+  box-sizing: border-box;
+  width: min(100%, 1320px);
+  min-width: 0;
+  margin-inline: auto;
+}
+.public-content-inner,
+.public-content-inner * {
+  box-sizing: border-box;
+}
+.public-story-grid,
+.public-gallery-grid {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.public-story-card,
+.public-gallery-card {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+}
+.public-story-card .public-content-card-media,
+.public-gallery-card .public-content-card-media {
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  aspect-ratio: 16 / 9;
+  height: auto;
+}
+.public-story-card .public-content-card-media > img,
+.public-gallery-card .public-content-card-media > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.public-content-placeholder {
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+}
+@media (max-width: 980px) {
+  .public-story-grid,
+  .public-gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 680px) {
+  .public-content-inner { width: 100%; }
+  .public-story-grid,
+  .public-gallery-grid { grid-template-columns: minmax(0, 1fr); }
+}
