@@ -424,8 +424,7 @@ export function PublicContent() {
                 </div>
               </>
             )}
-          </div>
-      </section>
+          </section>
         </div>
       )}
       {lightboxOpen && activeGalleryMedia?.resourceType === "image" && (
