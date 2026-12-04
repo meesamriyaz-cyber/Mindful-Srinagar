@@ -4439,3 +4439,93 @@ html {
   .content-asset-picker-heading { align-items: flex-start; }
   .content-asset-picker-heading span { max-width: 220px; }
 }
+
+
+/* Mindful public media players — polished frame and clearly legible native controls */
+.public-content-video-player,
+.public-content-audio-player {
+  position: relative;
+  isolation: isolate;
+  border: 1px solid rgba(120, 157, 151, .38);
+  border-radius: 18px;
+  background: #102b32;
+  box-shadow: 0 14px 34px rgba(19, 54, 59, .16);
+}
+.public-content-video-player::before {
+  content: "MINDFUL  /  VIDEO";
+  display: flex;
+  align-items: center;
+  min-height: 38px;
+  padding: 0 15px;
+  color: #d9eeea;
+  background: linear-gradient(90deg, #174b43, #173f50);
+  font-size: .66rem;
+  font-weight: 850;
+  letter-spacing: .14em;
+}
+.public-content-video-player video {
+  display: block;
+  width: 100%;
+  height: auto;
+  min-height: 220px;
+  max-height: min(68vh, 720px);
+  aspect-ratio: 16 / 9;
+  object-fit: contain;
+  background: #07171d;
+  color-scheme: dark;
+  outline: none;
+}
+.public-content-video-player video:focus-visible,
+.public-content-audio-player audio:focus-visible {
+  outline: 3px solid #7fc8b8;
+  outline-offset: 3px;
+}
+.public-content-audio-player {
+  gap: 14px;
+  padding: 16px;
+  background: linear-gradient(145deg, #f8fbfa, #eaf3f1);
+}
+.public-content-audio-label {
+  min-height: 38px;
+  padding-bottom: 10px;
+  border-bottom: 1px solid #dce9e5;
+}
+.public-content-audio-label svg {
+  flex: 0 0 auto;
+  width: 34px;
+  height: 34px;
+  padding: 7px;
+  border-radius: 10px;
+  background: #e1f0eb;
+  color: #176b5b;
+}
+.public-content-audio-player audio {
+  display: block;
+  width: 100%;
+  min-height: 42px;
+  accent-color: #176b5b;
+}
+.public-gallery-stage > .public-content-video-player {
+  height: auto;
+  max-height: 100%;
+}
+.public-gallery-stage > .public-content-video-player video {
+  width: 100%;
+  height: auto;
+  max-height: min(62vh, 620px);
+}
+.public-detail-hero > .public-content-video-player {
+  overflow: hidden;
+}
+.public-detail-media-grid > .public-content-video-player video {
+  min-height: 180px;
+  max-height: 260px;
+}
+@media (max-width: 680px) {
+  .public-content-video-player,
+  .public-content-audio-player { border-radius: 13px; }
+  .public-content-video-player::before { min-height: 34px; padding-inline: 12px; font-size: .6rem; }
+  .public-content-video-player video { min-height: 180px; max-height: 52vh; }
+  .public-gallery-stage > .public-content-video-player video { max-height: 52vh; }
+  .public-content-audio-player { padding: 13px; }
+}
