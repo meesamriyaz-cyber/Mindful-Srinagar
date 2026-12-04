@@ -5117,3 +5117,55 @@ html {
   grid-row: 2;
   align-self: end;
 }
+
+/* Explicit fullscreen state avoids pseudo-element grid tracks in browser fullscreen modes. */
+.public-content-video-player.is-fullscreen {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 2147483000 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  justify-content: stretch !important;
+  gap: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  height: 100dvh !important;
+  max-width: none !important;
+  max-height: none !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  overflow: hidden !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: #030b0e !important;
+  box-shadow: none !important;
+}
+.public-content-video-player.is-fullscreen::before {
+  display: none !important;
+  content: none !important;
+}
+.public-content-video-player.is-fullscreen video {
+  display: block !important;
+  flex: 1 1 auto !important;
+  width: 100% !important;
+  height: 0 !important;
+  min-width: 0 !important;
+  min-height: 0 !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  aspect-ratio: auto !important;
+  object-fit: contain !important;
+  background: #030b0e !important;
+}
+.public-content-video-player.is-fullscreen .mindful-video-controls {
+  position: relative !important;
+  flex: 0 0 auto !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-height: 60px !important;
+  margin: 0 !important;
+  border-radius: 0 !important;
+}
