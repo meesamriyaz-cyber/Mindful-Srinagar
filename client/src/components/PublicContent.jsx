@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, CalendarDays, Headphones, Image as ImageIcon, LoaderCircle, MapPin, Newspaper, Play, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Headphones, Image as ImageIcon, LoaderCircle, MapPin, Newspaper, Play, Pause, Volume2, VolumeX, Maximize2, RotateCcw, X, ZoomIn, ZoomOut } from "lucide-react";
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { apiRequest } from "../lib/api.js";
 
@@ -49,10 +49,106 @@ function MediaPreview({ media, className = "", quality = "best", width = 2400, s
   return <img className={className} style={style} src={getCloudinaryImageUrl(media.secureUrl, { width, quality })} alt={media.altText || media.title || "Mindful Centre"} loading="lazy" onError={() => setFailed(true)} />;
 }
 
+function formatMediaTime(value) {
+  if (!Number.isFinite(value) || value < 0) return "0:00";
+  const minutes = Math.floor(value / 60);
+  const seconds = Math.floor(value % 60).toString().padStart(2, "0");
+  return `${minutes}:${seconds}`;
+}
+
+function VideoMediaPlayer({ media, className = "" }) {
+  const videoRef = useRef(null);
+  const shellRef = useRef(null);
+  const [playing, setPlaying] = useState(false);
+  const [currentTime, setCurrentTime] = useState(0);
+  const [duration, setDuration] = useState(0);
+  const [volume, setVolume] = useState(1);
+  const [muted, setMuted] = useState(false);
+  const [playbackRate, setPlaybackRate] = useState(1);
+
+  useEffect(() => {
+    setPlaying(false);
+    setCurrentTime(0);
+    setDuration(0);
+    setPlaybackRate(1);
+  }, [media?.secureUrl]);
+
+  const togglePlayback = async () => {
+    const video = videoRef.current;
+    if (!video) return;
+    if (video.paused) {
+      try { await video.play(); } catch { setPlaying(false); }
+    } else video.pause();
+  };
+
+  const seek = (value) => {
+    const video = videoRef.current;
+    if (!video) return;
+    const next = Number(value);
+    video.currentTime = next;
+    setCurrentTime(next);
+  };
+
+  const changeVolume = (value) => {
+    const next = Number(value);
+    setVolume(next);
+    setMuted(next === 0);
+    if (videoRef.current) videoRef.current.volume = next;
+  };
+
+  const toggleMute = () => {
+    const next = !muted;
+    setMuted(next);
+    if (videoRef.current) videoRef.current.muted = next;
+  };
+
+  const toggleFullscreen = async () => {
+    const shell = shellRef.current;
+    if (!shell) return;
+    try {
+      if (document.fullscreenElement) await document.exitFullscreen();
+      else await shell.requestFullscreen?.();
+    } catch { /* Fullscreen may be unavailable in embedded browsers. */ }
+  };
+
+  return (
+    <div ref={shellRef} className={`public-content-video-player ${className}`}>
+      <video
+        ref={videoRef}
+        src={media.secureUrl}
+        playsInline
+        preload="metadata"
+        aria-label={media.title || "Video playback"}
+        onPlay={() => setPlaying(true)}
+        onPause={() => setPlaying(false)}
+        onTimeUpdate={(event) => setCurrentTime(event.currentTarget.currentTime)}
+        onLoadedMetadata={(event) => setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
+        onDurationChange={(event) => setDuration(Number.isFinite(event.currentTarget.duration) ? event.currentTarget.duration : 0)}
+        onEnded={() => setPlaying(false)}
+        onClick={togglePlayback}
+      />
+      <div className="mindful-video-controls" aria-label="Video controls">
+        <button type="button" className="mindful-video-play" onClick={togglePlayback} aria-label={playing ? "Pause video" : "Play video"}>
+          {playing ? <Pause size={19} fill="currentColor"/> : <Play size={19} fill="currentColor"/>}
+        </button>
+        <span className="mindful-video-time">{formatMediaTime(currentTime)}</span>
+        <input className="mindful-video-seek" type="range" min="0" max={duration || 0} step="0.1" value={Math.min(currentTime, duration || 0)} onChange={(event) => seek(event.target.value)} aria-label="Seek video" style={{ "--video-progress": duration ? `${(currentTime / duration) * 100}%` : "0%" }}/>
+        <span className="mindful-video-time">{formatMediaTime(duration)}</span>
+        <button type="button" className="mindful-video-icon" onClick={toggleMute} aria-label={muted ? "Unmute video" : "Mute video"}>{muted || volume === 0 ? <VolumeX size={18}/> : <Volume2 size={18}/>}</button>
+        <input className="mindful-video-volume" type="range" min="0" max="1" step="0.05" value={muted ? 0 : volume} onChange={(event) => changeVolume(event.target.value)} aria-label="Volume"/>
+        <select className="mindful-video-speed" value={playbackRate} onChange={(event) => { const rate = Number(event.target.value); setPlaybackRate(rate); if (videoRef.current) videoRef.current.playbackRate = rate; }} aria-label="Playback speed">
+          <option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1">1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option>
+        </select>
+        <button type="button" className="mindful-video-icon" onClick={toggleFullscreen} aria-label="Toggle fullscreen"><Maximize2 size={18}/></button>
+      </div>
+    </div>
+  );
+}
+
 function MediaPlayer({ media, className = "" }) {
   if (!media?.secureUrl) return <div className={`public-content-placeholder ${className}`} role="img" aria-label="Media unavailable"><ImageIcon size={28}/><span>Media unavailable</span></div>;
   if (media.resourceType === "audio") return <div className={`public-content-audio-player ${className}`}><div className="public-content-audio-label"><Headphones size={20}/><span>{media.title || "Audio recording"}</span></div><audio src={media.secureUrl} controls preload="metadata" aria-label={media.title || "Audio playback"} /></div>;
-  if (media.resourceType === "video") return <div className={`public-content-video-player ${className}`}><video src={media.secureUrl} controls playsInline preload="metadata" aria-label={media.title || "Video playback"} /></div>;
+  if (media.resourceType === "video") return <VideoMediaPlayer media={media} className={className}/>;
   return <img className={className} src={getCloudinaryImageUrl(media.secureUrl)} alt={media.altText || media.title || "Mindful Centre"} loading="lazy"/>;
 }
 
